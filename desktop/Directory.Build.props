@@ -1,0 +1,7 @@
+<Project>
+  <!-- Keep the local checkout path out of the CodeView record in release DLLs. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <PathMap Condition="'$(PathMap)' == ''">$(MSBuildThisFileDirectory)=/_/desktop/</PathMap>
+    <GenerateRepositoryUrlAttribute>false</GenerateRepositoryUrlAttribute>
+  </PropertyGroup>
+</Project>

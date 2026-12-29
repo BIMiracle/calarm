@@ -1,0 +1,60 @@
+name: Build Calarm
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows 11 x64
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Test and build with an ephemeral runner certificate
+        id: package
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath artifacts) { throw 'Expected a clean source checkout' }
+          ./ops/build-windows.ps1 -Sign
+          $release = ./ops/check-distribution.ps1
+          "path=$($release.Path)" >> $env:GITHUB_OUTPUT
+          "MSIX signing certificate (SHA-1 thumbprint) $($release.Signer)" >> $env:GITHUB_STEP_SUMMARY
+          "Download SHA-256 $($release.SHA256)" >> $env:GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.package.outputs.path }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+  server:
+    name: Linux x64 server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test and build server
+        env:
+          CALARM_BUILD_ID: ${{ github.sha }}
+        run: |
+          rustup toolchain install stable --profile minimal
+          cargo +stable test --locked --workspace
+          cargo +stable build --locked --release -p calarm-server
+          tar -czf Calarm-server-Linux-x64.tar.gz LICENSE docs/self-hosting.md deploy/calarm.service deploy/nginx-location.conf -C target/release calarm-server
+          sha256sum Calarm-server-Linux-x64.tar.gz >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: Calarm-server-Linux-x64.tar.gz
+          archive: false
+          if-no-files-found: error
+          retention-days: 7

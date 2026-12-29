@@ -1,0 +1,25 @@
+[Unit]
+Description=Calarm calendar and reminder sync
+After=network.target
+
+[Service]
+Type=simple
+User=calarm
+Group=calarm
+StateDirectory=calarm
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/calarm
+Environment=CALARM_LISTEN=127.0.0.1:39361
+Environment=CALARM_DATA_DIR=/var/lib/calarm
+Environment=CALARM_BACKUP_DIR=/var/lib/calarm/backups
+ExecStart=/usr/local/bin/calarm-server
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,81 @@
+<UserControl
+    x:Class="Calarm.Windows.ClockNotifications"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Calarm.Windows">
+    <Grid RowSpacing="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid ColumnSpacing="6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="Heading" Text="通知" FontSize="16" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            <Button x:Name="ClearAll" Grid.Column="1" Content="清空通知" IsEnabled="False"
+                    Style="{StaticResource SubtleButtonStyle}"
+                    Padding="9,3,9,4" MinHeight="28" FontSize="12" CornerRadius="7"
+                    AutomationProperties.Name="清空 Windows 通知中心的全部通知"
+                    ToolTipService.ToolTip="清空 Windows 通知中心，不影响已安排的提醒"
+                    Click="OnClearAll" />
+            <Button Grid.Column="2" Content="通知中心  ↗" Style="{StaticResource SubtleButtonStyle}" Padding="9,3,9,4" MinHeight="28"
+                    FontSize="12" CornerRadius="7" ToolTipService.ToolTip="打开 Windows 通知中心 (Win + N)"
+                    Click="OnOpenCenter" />
+        </Grid>
+
+        <!-- The finite star row gives the native panel its viewport. Do not nest another ScrollViewer. -->
+        <ListView x:Name="Notices" Grid.Row="1" SelectionMode="None" IsItemClickEnabled="False"
+                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                  ScrollViewer.VerticalScrollBarVisibility="Auto"
+                  ScrollViewer.IsHorizontalRailEnabled="False" ScrollViewer.IsVerticalRailEnabled="True"
+                  AutomationProperties.Name="Windows 通知" Loaded="OnListLoaded">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsStackPanel Orientation="Vertical" ItemsUpdatingScrollMode="KeepItemsInView" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+            <ListView.ItemContainerStyle>
+                <Style TargetType="ListViewItem">
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Setter Property="Padding" Value="0" />
+                    <Setter Property="Margin" Value="0,0,8,5" />
+                    <Setter Property="MinHeight" Value="0" />
+                </Style>
+            </ListView.ItemContainerStyle>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="local:NotificationRow">
+                    <Grid ColumnSpacing="6" Padding="12,8,5,9" CornerRadius="10" Background="#14858CA9">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind Source}" FontSize="12" Opacity="0.68"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Title}" FontSize="14" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Body}" Visibility="{x:Bind HasBody}" FontSize="13"
+                                       TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Grid.Column="1" VerticalAlignment="Top" Width="30" Height="30"
+                                Style="{StaticResource SubtleButtonStyle}" Padding="0" MinWidth="0" MinHeight="0"
+                                AutomationProperties.Name="移除这条 Windows 通知" ToolTipService.ToolTip="移除通知"
+                                Click="OnRemove">
+                            <FontIcon Glyph="&#xE711;" FontSize="13" />
+                        </Button>
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+        <StackPanel x:Name="Placeholder" Grid.Row="1" Spacing="6" Visibility="Collapsed"
+                    VerticalAlignment="Center">
+            <TextBlock x:Name="Status" TextWrapping="Wrap" HorizontalAlignment="Center" FontSize="13" Opacity="0.76" />
+            <Button x:Name="ActionButton" Padding="9,3,9,4" MinHeight="28" FontSize="12"
+                    HorizontalAlignment="Center" Click="OnAction" />
+        </StackPanel>
+    </Grid>
+</UserControl>

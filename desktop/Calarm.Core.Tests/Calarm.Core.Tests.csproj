@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable><IsPackable>false</IsPackable><RestorePackagesWithLockFile>true</RestorePackagesWithLockFile></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../Calarm.Core/Calarm.Core.csproj"/><PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.0"/><PackageReference Include="xunit" Version="2.9.3"/><PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all"/></ItemGroup>
+  <ItemGroup><None Include="../../contracts/recurrence-fixtures.json" Link="recurrence-fixtures.json" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
+  <ItemGroup><Compile Include="../Calarm.Windows/ClockGeometry.cs" Link="ClockGeometry.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../Calarm.Windows/ClockWindowFrame.cs" Link="ClockWindowFrame.cs"/></ItemGroup>
+  <ItemGroup><Compile Include="../Calarm.Windows/NotificationFeed.cs" Link="NotificationFeed.cs"/></ItemGroup>
+</Project>
